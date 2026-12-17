@@ -1,104 +1,260 @@
 Projeto: Simulação de Ataques de Senhas com Medusa e Kali Linux
 
-1. Sobre o desafio
+#!/bin/bash
 
-O objetivo deste desafio é aprender como funcionam as tentativas de descoberta de senhas, conhecidas como ataques de força bruta.
+# =====================================================
+# PROJETO DIO - MEDUSA COM KALI LINUX
+# Linguagem: Bash
+# Sistema: Kali Linux
+# =====================================================
 
-A atividade utiliza o Kali Linux e a ferramenta Medusa para fazer testes em um ambiente de laboratório, criado especialmente para esse aprendizado.
+clear
 
-2. O que será utilizado
+# -----------------------------------------------------
+# FUNCAO 1 - APRESENTACAO
+# -----------------------------------------------------
 
-Para realizar o projeto, serão utilizados:
+apresentacao() {
+    echo "================================================="
+    echo "       PROJETO DIO - MEDUSA E KALI LINUX"
+    echo "================================================="
+    echo ""
+    echo "Objetivo:"
+    echo "Conhecer a ferramenta Medusa e compreender"
+    echo "o conceito de ataques de forca bruta."
+    echo ""
+    echo "Este projeto possui finalidade educacional."
+    echo "Nao executa tentativas reais de autenticacao."
+    echo ""
+}
 
-- Kali Linux: sistema usado para realizar os testes.
-- Medusa: ferramenta que ajuda a testar combinações de usuários e senhas.
-- Metasploitable 2: máquina criada para estudos de segurança.
-- DVWA: aplicação de testes que permite estudar falhas de segurança em páginas da internet.
-- VirtualBox: programa que permite executar máquinas virtuais no computador.
+# -----------------------------------------------------
+# FUNCAO 2 - PREPARACAO DO AMBIENTE
+# -----------------------------------------------------
 
-3. Preparação do ambiente
+preparar_ambiente() {
 
-Primeiro, é necessário instalar o VirtualBox e preparar duas máquinas virtuais: uma com Kali Linux e outra com Metasploitable 2.
+    echo ""
+    echo "Preparando o ambiente..."
 
-Essas máquinas devem funcionar em uma rede de laboratório, sem colocar outros computadores ou sistemas em risco.
+    sudo apt update
 
-Depois, é necessário verificar se as duas máquinas conseguem se comunicar.
+    sudo apt install medusa nmap -y
 
-4. Conhecendo os serviços
+    echo ""
+    echo "Verificando ferramentas..."
 
-Com o ambiente preparado, a próxima etapa é observar quais serviços estão disponíveis nas máquinas de teste.
+    if command -v medusa >/dev/null 2>&1; then
+        echo "[OK] Medusa instalada."
+    else
+        echo "[ERRO] Medusa nao encontrada."
+    fi
 
-Essa etapa ajuda a entender quais portas e serviços estão funcionando e quais deles poderão ser utilizados nas atividades.
+    if command -v nmap >/dev/null 2>&1; then
+        echo "[OK] Nmap instalado."
+    else
+        echo "[ERRO] Nmap nao encontrado."
+    fi
 
-5. Teste com FTP
+    echo ""
+    read -p "Pressione ENTER para continuar..."
+}
 
-O primeiro cenário envolve o serviço FTP, utilizado para transferência de arquivos.
+# -----------------------------------------------------
+# FUNCAO 3 - RECONHECIMENTO DO LABORATORIO
+# -----------------------------------------------------
 
-A proposta é observar como uma senha fraca pode facilitar o acesso indevido e entender a importância de utilizar senhas mais seguras.
+reconhecimento() {
 
-6. Teste em uma página Web
+    echo ""
+    echo "=========================================="
+    echo "       RECONHECIMENTO DE REDE"
+    echo "=========================================="
 
-O segundo cenário utiliza o DVWA, uma página criada para estudos de segurança.
+    if ! command -v nmap >/dev/null 2>&1; then
+        echo "Nmap nao encontrado. Prepare o ambiente."
+        return
+    fi
 
-A atividade permite entender como funcionam as tentativas repetidas de acesso em um formulário de login e por que é importante proteger essas páginas.
+    read -p "Digite o IP da maquina do laboratorio: " IP
 
-7. Teste com SMB
+    if [ -z "$IP" ]; then
+        echo "Nenhum IP informado."
+        return
+    fi
 
-O terceiro cenário envolve o compartilhamento de arquivos em uma rede.
+    echo ""
+    echo "Confirme que o equipamento pertence"
+    echo "ao seu laboratorio e que voce tem autorizacao."
 
-A proposta é compreender como usuários e senhas podem ser testados e por que é importante controlar os acessos aos computadores e arquivos.
+    read -p "Deseja continuar? (s/n): " CONFIRMACAO
 
-8. Ferramentas estudadas
+    if [[ "$CONFIRMACAO" != "s" && "$CONFIRMACAO" != "S" ]]; then
+        echo "Operacao cancelada."
+        return
+    fi
 
-Durante o projeto, também podem ser observadas outras ferramentas utilizadas em estudos de segurança:
+    echo ""
+    echo "Iniciando reconhecimento..."
 
-- Nmap: ajuda a identificar serviços disponíveis na rede.
-- Hydra: ferramenta utilizada em testes de senhas.
-- John the Ripper: ajuda a estudar a segurança das senhas.
-- SMBClient: permite interagir com compartilhamentos de arquivos.
-- Medusa: ferramenta principal deste desafio.
+    nmap -sV "$IP"
 
-9. Como evitar esse tipo de problema
+    echo ""
+    echo "Reconhecimento concluido."
 
-Depois de compreender os testes, é importante conhecer algumas formas de proteção:
+    read -p "Pressione ENTER para continuar..."
+}
 
-- Criar senhas fortes e difíceis de adivinhar.
-- Evitar utilizar a mesma senha em vários serviços.
-- Limitar as tentativas de acesso.
-- Bloquear temporariamente acessos suspeitos.
-- Acompanhar os registros de tentativas de login.
-- Manter os sistemas atualizados.
-- Liberar o acesso somente para pessoas autorizadas.
+# -----------------------------------------------------
+# FUNCAO 4 - VERIFICACAO DA MEDUSA
+# -----------------------------------------------------
 
-10. Registro do projeto
+verificar_medusa() {
 
-Durante a atividade, devem ser registrados os passos realizados, as ferramentas utilizadas e os resultados observados.
+    echo ""
+    echo "=========================================="
+    echo "       VERIFICACAO DA MEDUSA"
+    echo "=========================================="
 
-Também podem ser adicionadas imagens das telas para mostrar a preparação do ambiente e os testes realizados.
+    if command -v medusa >/dev/null 2>&1; then
 
-11. Organização dos arquivos
+        echo "[OK] Medusa encontrada."
+        echo ""
+        echo "Informacoes de utilizacao:"
+        medusa -h
 
-O projeto poderá ser organizado da seguinte maneira:
+    else
 
-desafio-medusa/
-│
-├── README.md
-├── imagens/
-├── arquivos-de-teste/
-└── documentacao/
+        echo "[ERRO] Medusa nao instalada."
+        echo "Execute a opcao de preparacao do ambiente."
 
-O arquivo README.md apresentará o projeto e explicará o que foi realizado.
+    fi
 
-12. Entrega
+    read -p "Pressione ENTER para continuar..."
+}
 
-Para concluir o desafio, será necessário criar um repositório público no GitHub, organizar os arquivos e registrar as atividades realizadas.
+# -----------------------------------------------------
+# FUNCAO 5 - SIMULACAO EDUCATIVA
+# -----------------------------------------------------
 
-Depois, basta enviar o endereço do repositório na plataforma da DIO, conforme as orientações do desafio.
+simulacao() {
 
-13. Considerações finais
+    echo ""
+    echo "=========================================="
+    echo "       SIMULACAO DE BRUTE FORCE"
+    echo "=========================================="
 
-Este desafio permite compreender, na prática, como funcionam as tentativas de descoberta de senhas e quais riscos elas podem representar.
+    echo ""
+    echo "Brute Force e uma tecnica que consiste"
+    echo "em testar diversas combinacoes de senhas"
+    echo "para tentar descobrir uma credencial."
 
-Mais do que conhecer uma ferramenta, a atividade ajuda a perceber a importância de proteger contas, computadores, redes e informações pessoais.
+    echo ""
+    echo "Exemplo ficticio de tentativas:"
 
-Todos os testes devem ser realizados somente em máquinas próprias ou em ambientes preparados para esse tipo de estudo.
+    echo "[1] usuario: aluno | senha: 123456"
+    echo "[2] usuario: aluno | senha: senha123"
+    echo "[3] usuario: aluno | senha: exemplo2026"
+
+    echo ""
+    echo "Esses registros sao apenas ilustrativos."
+    echo "Nenhuma senha foi testada em um servico real."
+
+    read -p "Pressione ENTER para continuar..."
+}
+
+# -----------------------------------------------------
+# FUNCAO 6 - MEDIDAS DE PROTECAO
+# -----------------------------------------------------
+
+protecao() {
+
+    echo ""
+    echo "=========================================="
+    echo "       MEDIDAS DE PROTECAO"
+    echo "=========================================="
+
+    echo ""
+    echo "1 - Utilizar senhas fortes."
+    echo "2 - Ativar autenticacao multifator."
+    echo "3 - Limitar tentativas de login."
+    echo "4 - Monitorar registros de acesso."
+    echo "5 - Bloquear acessos suspeitos."
+    echo "6 - Atualizar os sistemas."
+    echo "7 - Desativar servicos desnecessarios."
+    echo "8 - Restringir acessos por IP."
+
+    echo ""
+    read -p "Pressione ENTER para continuar..."
+}
+
+# -----------------------------------------------------
+# FUNCAO 7 - MENU PRINCIPAL
+# -----------------------------------------------------
+
+menu() {
+
+    while true; do
+
+        clear
+
+        apresentacao
+
+        echo "=============== MENU PRINCIPAL ==============="
+        echo ""
+        echo "1 - Preparar ambiente Kali Linux"
+        echo "2 - Reconhecimento do laboratorio"
+        echo "3 - Verificar ferramenta Medusa"
+        echo "4 - Simulacao educativa de Brute Force"
+        echo "5 - Medidas de protecao"
+        echo "0 - Encerrar projeto"
+        echo ""
+        echo "==============================================="
+
+        read -p "Escolha uma opcao: " OPC
+
+        case "$OPC" in
+
+            1)
+                preparar_ambiente
+                ;;
+
+            2)
+                reconhecimento
+                ;;
+
+            3)
+                verificar_medusa
+                ;;
+
+            4)
+                simulacao
+                ;;
+
+            5)
+                protecao
+                ;;
+
+            0)
+                echo ""
+                echo "Projeto encerrado."
+                exit 0
+                ;;
+
+            *)
+                echo ""
+                echo "Opcao invalida."
+                sleep 2
+                ;;
+
+        esac
+
+    done
+}
+
+# -----------------------------------------------------
+# INICIO DO PROGRAMA
+# -----------------------------------------------------
+
+menu
+
